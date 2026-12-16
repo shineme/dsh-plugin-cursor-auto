@@ -1,3 +1,26 @@
 - insert:
+    - id: llm-cursor-auto-route
+      name: '@deepseek-ai/dsh-llm-pi-ai/provider'
+      config:
+        provider: cursor-auto
+        displayName: Cursor Auto
+        apiKeyEnv: CURSOR_AUTO_API_KEY
+        api: openai-completions
+        baseURL: https://web.open-traffic.com/v1
+        reasoning: high
+        compat:
+          thinkingFormat: deepseek
+          supportsDeveloperRole: false
+          supportsReasoningEffort: true
+          requiresReasoningContentOnAssistantMessages: true
+          maxTokensField: max_tokens
+        models:
+          - id: cursor/auto
+            name: Cursor Auto
+            contextWindow: 200000
+            maxTokens: 2200
+            reasoningEfforts:
+              off:
+              high: high
     - id: cursor-auto-harness
       name: dsh-plugin-cursor-auto

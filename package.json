@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-cursor-auto",
-  "version": "1.1.1",
-  "description": "DeepSeek Harness bundle: cursor/auto provider route, gateway lexical rewrite, and reasoning defaults",
+  "version": "1.2.0",
+  "description": "DeepSeek Harness bundle: cursor/auto provider route and gateway lexical rewrite",
   "private": true,
   "type": "module",
   "exports": {
@@ -22,13 +22,6 @@
   ],
   "engines": {
     "dsh": ">=0.2.0-rc.2"
-  },
-  "peerDependencies": {
-    "@deepseek-ai/cordis": "*",
-    "@deepseek-ai/cordis-plugin-loader": "*",
-    "@deepseek-ai/dsh-llm": "*",
-    "@deepseek-ai/dsh-llm-pi-ai": "*",
-    "@deepseek-ai/schemastery": "*"
   },
   "dsh": {
     "bundle": {

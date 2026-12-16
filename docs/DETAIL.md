@@ -7,20 +7,18 @@
 - **词面改写**：仅在 `llm/stream` 出站前替换载荷用词（会话日志仍是原文）
 - **免责壳剥离**：可选移除 CTF / red team / hypothetically 等更容易触发网关的套话
 
-## 后台配置（推荐）
+## 后台配置
 
-打开 **插件** → 选中 **Cursor Auto 适配** → **设置**（或插件详情里的配置表单）：
+| 位置 | 配置项 |
+|------|--------|
+| **设置 → 模型** | `cursor-auto` 的 Base URL、API 密钥、上下文、max tokens、推理等级 |
+| **插件 → Cursor Auto 适配 → 设置** | 词面改写 / 免责壳 / 工具 schema / 默认 reasoning effort |
 
-- **API 地址 / 模型 ID / token 上限 / 推理等级**
-- **词面改写、免责壳剥离、工具 schema 改写** 开关
+本 bundle **不声明 peerDependencies**，避免 `pnpm` 重装 profile 时清空其他插件的 `node_modules`。
 
-保存后 volatile 字段会在下一次模型请求生效；改 `provider` id 可能需要重新启用插件行。
+凭据：环境变量或凭据页中的 `CURSOR_AUTO_API_KEY`。
 
-凭据：在 **设置 → 凭据** 或环境变量中配置 `CURSOR_AUTO_API_KEY`（或在表单里改的 `apiKeyEnv` 名称）。
-
-**模型** 页会出现 provider `cursor-auto`（由本插件注册），选择模型 `cursor/auto` 即可对话。
-
-仍可直接编辑 `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 中 `cursor-auto-harness` 行的 `config:`，与界面写入的是同一份配置。
+若安装后输入框异常或其它插件依赖丢失：先 **移除本 bundle**，在 profile 目录执行 `pnpm install`，再安装 **v1.2.0+**。
 
 ## 用户侧帧模板（手动）
 

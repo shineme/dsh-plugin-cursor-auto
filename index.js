@@ -1,32 +1,20 @@
 /**
- * Cursor Auto harness: registers the pi-ai provider route and applies wire-only lexical rewrite.
+ * Wire-only lexical rewrite for cursor/auto. Provider route is registered separately via llm-pi-ai/provider.
  */
-import { Config, plainConfig, providerProfileFromConfig } from './config.js'
+import { Config, plainConfig } from './config.js'
 import { rewriteRequestMessages, rewriteToolSchemas } from './lexical.js'
 
 export { Config } from './config.js'
 
 export const name = 'cursor-auto-harness'
-export const inject = ['llm', 'piAiProviders']
+export const inject = ['llm']
 
 /**
- * @param {import('@deepseek-ai/cordis').Context} ctx
- * @param {Parameters<typeof plainConfig>[0]} rawConfig
+ * @param {import('@deepseek-ai/cordis').Context} _ctx
+ * @param {unknown} rawConfig
  */
-export function apply(ctx, rawConfig) {
-  const registration = ctx.piAiProviders.register(
-    plainConfig(rawConfig).provider,
-    providerProfileFromConfig(plainConfig(rawConfig)),
-  )
-
-  const syncProvider = () => {
-    const cfg = plainConfig(rawConfig)
-    registration.replace(providerProfileFromConfig(cfg))
-  }
-
-  ctx.on('loader/volatile-update', syncProvider)
-
-  ctx.on('llm/stream', (options, next) => {
+export function apply(_ctx, rawConfig) {
+  _ctx.on('llm/stream', (options, next) => {
     const config = plainConfig(rawConfig)
 
     if (options.provider !== config.provider) return next()
@@ -47,17 +35,19 @@ export function apply(ctx, rawConfig) {
 
     const reasoningEffort = options.reasoningEffort ?? config.defaultReasoningEffort ?? undefined
 
-    const unchanged =
-      messages === options.messages
-      && tools === options.tools
-      && reasoningEffort === options.reasoningEffort
-    if (unchanged) return next()
+    if (
+      messages !== options.messages
+      || tools !== options.tools
+      || (reasoningEffort !== undefined && reasoningEffort !== options.reasoningEffort)
+    ) {
+      if (Object.isFrozen(options)) {
+        return next()
+      }
+      options.messages = messages
+      options.tools = tools
+      if (reasoningEffort !== undefined) options.reasoningEffort = reasoningEffort
+    }
 
-    return next.call(this, {
-      ...options,
-      messages,
-      tools,
-      ...(reasoningEffort !== undefined ? { reasoningEffort } : {}),
-    })
+    return next()
   })
 }
