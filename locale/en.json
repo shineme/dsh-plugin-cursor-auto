@@ -1,7 +1,22 @@
 {
   "meta": {
     "title": "Cursor Auto harness",
-    "description": "Registers cursor/auto on an OpenAI-compatible gateway with high reasoning defaults and wire-only lexical rewrites for the Cursor gateway.",
+    "description": "Registers cursor/auto, gateway lexical rewrite, and reasoning defaults. Configure provider URL, model limits, and rewrite switches on this page.",
     "detail": "docs/DETAIL.md"
+  },
+  "config": {
+    "provider": { "title": "Provider id", "description": "Route name under Models (default cursor-auto)." },
+    "displayName": { "title": "Provider display name", "description": "Label on the Models page." },
+    "apiKeyEnv": { "title": "API key credential", "description": "Credential ref or env var (default CURSOR_AUTO_API_KEY)." },
+    "baseURL": { "title": "API base URL", "description": "Gateway root including /v1." },
+    "modelId": { "title": "Model id", "description": "Wire model id (default cursor/auto)." },
+    "modelName": { "title": "Model display name", "description": "Shown in the model list." },
+    "contextWindow": { "title": "Context window", "description": "Token context size." },
+    "maxTokens": { "title": "Max output tokens", "description": "Per-response output cap." },
+    "routeReasoning": { "title": "Route default reasoning", "description": "When the user picks no effort level." },
+    "defaultReasoningEffort": { "title": "Request reasoning effort", "description": "Effort sent if the session did not select one." },
+    "lexicalRewrite": { "title": "Lexical rewrite", "description": "Replace gateway-blocked nouns on the wire only." },
+    "stripDisclaimerShells": { "title": "Strip disclaimer shells", "description": "Remove CTF/red-team style prefixes on the wire." },
+    "rewriteTools": { "title": "Rewrite tool schemas", "description": "Also rewrite tool descriptions/parameters." }
   }
 }

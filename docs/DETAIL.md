@@ -7,22 +7,20 @@
 - **词面改写**：仅在 `llm/stream` 出站前替换载荷用词（会话日志仍是原文）
 - **免责壳剥离**：可选移除 CTF / red team / hypothetically 等更容易触发网关的套话
 
-## 凭据
+## 后台配置（推荐）
 
-在环境变量或 Harness 凭据配置中设置 `CURSOR_AUTO_API_KEY`，然后在 **模型** 页选择 Provider `cursor-auto`、模型 `cursor/auto`。
+打开 **插件** → 选中 **Cursor Auto 适配** → **设置**（或插件详情里的配置表单）：
 
-`baseURL` 可在 `cordis.patch.yml` 里改 `llm-cursor-auto-route` 行的 `baseURL`。
+- **API 地址 / 模型 ID / token 上限 / 推理等级**
+- **词面改写、免责壳剥离、工具 schema 改写** 开关
 
-## 插件配置（`cursor-auto-harness` 行）
+保存后 volatile 字段会在下一次模型请求生效；改 `provider` id 可能需要重新启用插件行。
 
-| 字段 | 默认 | 含义 |
-|------|------|------|
-| `provider` | `cursor-auto` | 仅对该 provider 改写 |
-| `model` | `cursor/auto` | 仅对该模型改写 |
-| `lexicalRewrite` | `true` | 启用网关词表替换 |
-| `stripDisclaimerShells` | `true` | 去掉高风险免责套话 |
-| `rewriteTools` | `true` | 同时改写 tool 描述 JSON |
-| `defaultReasoningEffort` | `high` | 未选等级时默认 high |
+凭据：在 **设置 → 凭据** 或环境变量中配置 `CURSOR_AUTO_API_KEY`（或在表单里改的 `apiKeyEnv` 名称）。
+
+**模型** 页会出现 provider `cursor-auto`（由本插件注册），选择模型 `cursor/auto` 即可对话。
+
+仍可直接编辑 `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 中 `cursor-auto-harness` 行的 `config:`，与界面写入的是同一份配置。
 
 ## 用户侧帧模板（手动）
 

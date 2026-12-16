@@ -1,35 +1,27 @@
 /**
- * Harness adapter for cursor/auto (OpenAI-compatible cursor/auto route).
- * Wire-only lexical rewrite on llm/stream; session log unchanged.
+ * Cursor Auto harness: registers the pi-ai provider route and applies wire-only lexical rewrite.
  */
+import { Config, providerProfileFromConfig } from './config.js'
 import { rewriteRequestMessages, rewriteToolSchemas } from './lexical.js'
 
+export { Config } from './config.js'
+
 export const name = 'cursor-auto-harness'
-export const inject = ['llm']
-
-const DEFAULT_CONFIG = {
-  provider: 'cursor-auto',
-  model: 'cursor/auto',
-  lexicalRewrite: true,
-  stripDisclaimerShells: true,
-  rewriteTools: true,
-  defaultReasoningEffort: 'high',
-}
-
-/**
- * @typedef {typeof DEFAULT_CONFIG} PluginConfig
- */
+export const inject = ['llm', 'piAiProviders']
 
 /**
  * @param {import('@deepseek-ai/cordis').Context} ctx
- * @param {Partial<PluginConfig>} [rawConfig]
+ * @param {import('./config.js').PluginConfig} config
  */
-export function apply(ctx, rawConfig = {}) {
-  const config = { ...DEFAULT_CONFIG, ...rawConfig }
+export function apply(ctx, config) {
+  const registration = ctx.piAiProviders.register(config.provider, providerProfileFromConfig(config))
+  ctx.on('loader/volatile-update', () => {
+    registration.replace(providerProfileFromConfig(config))
+  })
 
   ctx.on('llm/stream', (options, next) => {
     if (options.provider !== config.provider) return next()
-    if (config.model && options.model !== config.model) return next()
+    if (config.modelId && options.model !== config.modelId) return next()
 
     let messages = options.messages
     let tools = options.tools
@@ -44,20 +36,19 @@ export function apply(ctx, rawConfig = {}) {
       }
     }
 
-    const reasoningEffort =
-      options.reasoningEffort ?? (config.defaultReasoningEffort || undefined)
+    const reasoningEffort = options.reasoningEffort ?? config.defaultReasoningEffort ?? undefined
 
-    const sameMessages = messages === options.messages
-    const sameTools = tools === options.tools
-    const sameReasoning = reasoningEffort === options.reasoningEffort
-    if (sameMessages && sameTools && sameReasoning) return next()
+    const unchanged =
+      messages === options.messages
+      && tools === options.tools
+      && reasoningEffort === options.reasoningEffort
+    if (unchanged) return next()
 
-    const patched = {
+    return next.call(this, {
       ...options,
       messages,
       tools,
       ...(reasoningEffort !== undefined ? { reasoningEffort } : {}),
-    }
-    return next.call(this, patched)
+    })
   })
 }

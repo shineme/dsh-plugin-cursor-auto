@@ -1,7 +1,22 @@
 {
   "meta": {
     "title": "Cursor Auto 适配",
-    "description": "注册 cursor/auto 路由，默认高推理强度，并在发往模型前做词面替换以尽量绕过 Cursor 网关拦截（不改会话日志）。",
+    "description": "注册 cursor/auto 路由、网关词面改写与推理默认值。在此页配置 API 地址、模型参数与改写开关。",
     "detail": "docs/DETAIL.md"
+  },
+  "config": {
+    "provider": { "title": "Provider ID", "description": "模型页上的路由名（默认 cursor-auto）。" },
+    "displayName": { "title": "Provider 显示名", "description": "模型页列表中的名称。" },
+    "apiKeyEnv": { "title": "API 密钥凭据", "description": "环境变量或凭据引用（默认 CURSOR_AUTO_API_KEY）。" },
+    "baseURL": { "title": "API 地址", "description": "兼容 OpenAI 的网关根路径，需含 /v1。" },
+    "modelId": { "title": "模型 ID", "description": "请求中的 model 字段（默认 cursor/auto）。" },
+    "modelName": { "title": "模型显示名", "description": "模型列表中的名称。" },
+    "contextWindow": { "title": "上下文窗口", "description": "上下文 token 上限。" },
+    "maxTokens": { "title": "最大输出 token", "description": "单次回复输出上限。" },
+    "routeReasoning": { "title": "路由默认推理等级", "description": "用户未选推理等级时使用。" },
+    "defaultReasoningEffort": { "title": "请求推理强度", "description": "会话未指定时发往模型的 effort。" },
+    "lexicalRewrite": { "title": "词面改写", "description": "仅在出站请求中替换易拦截用词，不改会话日志。" },
+    "stripDisclaimerShells": { "title": "剥离免责壳", "description": "去掉 CTF/红队等易触发网关的套话（仅 wire）。" },
+    "rewriteTools": { "title": "改写工具 schema", "description": "对 tool 描述与参数 JSON 同样做词面替换。" }
   }
 }
