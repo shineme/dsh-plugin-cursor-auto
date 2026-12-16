@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Cursor Auto harness",
+    "description": "Registers cursor/auto on an OpenAI-compatible gateway with high reasoning defaults and wire-only lexical rewrites for the Cursor gateway.",
+    "detail": "docs/DETAIL.md"
+  }
+}
