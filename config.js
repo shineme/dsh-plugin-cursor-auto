@@ -1,6 +1,6 @@
 import z from '@deepseek-ai/schemastery'
 
-/** @typedef {z.infer<typeof Config>} PluginConfig */
+/** @typedef {ReturnType<typeof plainConfig>} PluginConfig */
 
 export const Config = z.object({
   provider: z.string().default('cursor-auto').description('Provider route id registered with llm-pi-ai.'),
@@ -17,6 +17,15 @@ export const Config = z.object({
   stripDisclaimerShells: z.boolean().default(true).description('Remove CTF/red-team/hypothetical disclaimer shells on the wire.').volatile(),
   rewriteTools: z.boolean().default(true).description('Apply lexical rewrite to tool schemas on the wire.').volatile(),
 })
+
+/**
+ * Turn parsed plugin config (with volatile refs) into plain JSON-safe data.
+ * @param {unknown} config
+ * @returns {PluginConfig}
+ */
+export function plainConfig(config) {
+  return Config.simplify(config)
+}
 
 /** @param {PluginConfig} config */
 export function providerProfileFromConfig(config) {

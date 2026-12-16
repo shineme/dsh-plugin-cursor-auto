@@ -1,7 +1,7 @@
 /**
  * Cursor Auto harness: registers the pi-ai provider route and applies wire-only lexical rewrite.
  */
-import { Config, providerProfileFromConfig } from './config.js'
+import { Config, plainConfig, providerProfileFromConfig } from './config.js'
 import { rewriteRequestMessages, rewriteToolSchemas } from './lexical.js'
 
 export { Config } from './config.js'
@@ -11,15 +11,24 @@ export const inject = ['llm', 'piAiProviders']
 
 /**
  * @param {import('@deepseek-ai/cordis').Context} ctx
- * @param {import('./config.js').PluginConfig} config
+ * @param {Parameters<typeof plainConfig>[0]} rawConfig
  */
-export function apply(ctx, config) {
-  const registration = ctx.piAiProviders.register(config.provider, providerProfileFromConfig(config))
-  ctx.on('loader/volatile-update', () => {
-    registration.replace(providerProfileFromConfig(config))
-  })
+export function apply(ctx, rawConfig) {
+  const registration = ctx.piAiProviders.register(
+    plainConfig(rawConfig).provider,
+    providerProfileFromConfig(plainConfig(rawConfig)),
+  )
+
+  const syncProvider = () => {
+    const cfg = plainConfig(rawConfig)
+    registration.replace(providerProfileFromConfig(cfg))
+  }
+
+  ctx.on('loader/volatile-update', syncProvider)
 
   ctx.on('llm/stream', (options, next) => {
+    const config = plainConfig(rawConfig)
+
     if (options.provider !== config.provider) return next()
     if (config.modelId && options.model !== config.modelId) return next()
 
